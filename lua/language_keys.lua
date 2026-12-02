@@ -5,6 +5,7 @@ local M = {}
 -- Remember only the language, never another application's pending input.
 local shared_ascii
 local sessions = {}
+local shift_caps_mask = 0x03
 
 local function sync_mode(env, value)
   env.pending_code = nil
@@ -15,6 +16,7 @@ end
 
 function M.init(env)
   env.ready = false
+  env.weasel = rime_api.get_distribution_code_name() == "Weasel"
   sessions[env] = true
   env.connection = env.engine.context.option_update_notifier:connect(function(ctx, name)
     if name ~= "ascii_mode" or env.syncing then
@@ -59,6 +61,12 @@ function M.func(key, env)
     sync_mode(env, shared_ascii)
   end
   env.ready = true
+  local code = key.keycode
+  if env.weasel and key.modifier <= shift_caps_mask and ((code >= 0x41 and code <= 0x5a) or (code >= 0x61 and code <= 0x7a))
+      and ctx:get_option("ascii_mode") and not ctx:is_composing() then
+    env.engine:commit_text(string.char(code))
+    return 1
+  end
   if (key.keycode == 0xffe1 or key.keycode == 0xffe2) and key:release() and not ctx:get_option("ascii_mode")
       and ctx:is_composing() then
     -- ascii_composer clears the composition before notifying the mode change.

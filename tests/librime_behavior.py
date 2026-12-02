@@ -97,6 +97,8 @@ traits = Traits()
 traits.data_size = c.sizeof(Traits) - c.sizeof(c.c_int)
 traits.shared_data_dir = str(shared_dir).encode()
 traits.user_data_dir = str(user_dir).encode()
+if os.name == 'nt' and not bim:
+    traits.distribution_code_name = b'Weasel'
 traits.app_name = b'rime.shift_verification'
 traits.min_log_level = 2
 traits.log_dir = str(user_dir).encode()
@@ -207,6 +209,12 @@ try:
         status=Status(); status.data_size=c.sizeof(Status)-c.sizeof(c.c_int)
         assert get_status(sid,c.byref(status))
         result=bool(status.is_composing); free_status(c.byref(status)); return result
+    weasel = traits.distribution_code_name == b'Weasel'
+
+    def check_english_letter(label):
+        handled = process(sid,ord('a'),0)
+        check(label, mode() and handled == int(weasel) and committed() == ('a' if weasel else ''))
+
     shift_keys = ((0xffe1, 'Left Shift'), (0xffe2, 'Right Shift'))
     for initial in (False,True):
         clear(sid); set_option(sid,b'ascii_mode',initial)
@@ -239,7 +247,27 @@ try:
     text=committed()
     check('Chinese text commits after F13',text=='你')
     tap(0xffe1,1)
-    check('English letter passes through after Shift',mode() and process(sid,ord('a'),0)==0)
+    check_english_letter('English letter uses the frontend text route after Shift')
+    if weasel:
+        def mixed_burst(shift_key):
+            tap(shift_key, 1)
+            for char in 'Hello':
+                assert tap(ord(char), int(char.isupper()))[0] == 1
+            tap(0xffca)
+            for char in 'nihc ':
+                tap(ord(char))
+            tap(0xffe2,1)
+            tap(ord('X'),2)
+            return committed() == 'Hello你好X' and not composing() and mode()
+        check('Delayed commit reads preserve mixed text in 100 rapid switches',
+              all(mixed_burst(shift_keys[index % 2][0]) for index in range(100)))
+        for mask in (4, 8, 4 | 8, 4 | 1, 1 << 26, 1 << 28):
+            check('Modified letter passes through '+str(mask), tap(ord('c'),mask)[0] == 0 and committed() == '')
+        for char in ' 1.':
+            check('Non-letter passes through '+repr(char), tap(ord(char))[0] == 0 and committed() == '')
+        check('Letter release alone never inserts text', process(sid,ord('a'),1<<30)==0 and committed()=='')
+        check('Held English letter commits once per press including repeat',
+              process(sid,ord('a'),0) and process(sid,ord('a'),0) and not process(sid,ord('a'),1<<30) and committed()=='aa')
     tap(0xffca)
     process(sid,ord('n'),0)
     check('Pending input before fixed English selection',composing())
@@ -287,7 +315,7 @@ try:
     assert sid and select(sid,b'flypy')
     second = sid
     check('New application session inherits shared English despite schema reset',mode())
-    check('First key in new application is English passthrough',process(sid,ord('a'),0)==0)
+    check_english_letter('First English letter uses the frontend text route in a new application')
     tap(0xffca)
     check('Chinese selection propagates to inactive application',not get_option(first,b'ascii_mode'))
     process(sid,ord('n'),0)

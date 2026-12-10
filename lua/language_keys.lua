@@ -17,6 +17,8 @@ end
 function M.init(env)
   env.ready = false
   env.weasel = rime_api.get_distribution_code_name() == "Weasel"
+  env.squirrel = rime_api.get_distribution_code_name() == "Squirrel"
+  env.alt_r_down_at = nil
   sessions[env] = true
   env.connection = env.engine.context.option_update_notifier:connect(function(ctx, name)
     if name ~= "ascii_mode" or env.syncing then
@@ -62,6 +64,25 @@ function M.func(key, env)
   end
   env.ready = true
   local code = key.keycode
+  if env.squirrel then
+    if code == 0xffea then
+      if not key:release() then
+        if not key:shift() and not key:ctrl() and not key:super() then
+          env.alt_r_down_at = os.time()
+        else
+          env.alt_r_down_at = nil
+        end
+      else
+        local down_at = env.alt_r_down_at
+        env.alt_r_down_at = nil
+        if down_at and (os.time() - down_at) <= 1 and not key:shift() and not key:ctrl() and not key:super() then
+          ctx:set_option("ascii_mode", false)
+        end
+      end
+      return 2
+    end
+    env.alt_r_down_at = nil
+  end
   if env.weasel and key.modifier <= shift_caps_mask and ((code >= 0x41 and code <= 0x5a) or (code >= 0x61 and code <= 0x7a))
       and ctx:get_option("ascii_mode") and not ctx:is_composing() then
     env.engine:commit_text(string.char(code))

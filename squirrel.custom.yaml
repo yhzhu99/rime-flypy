@@ -13,8 +13,12 @@ patch:
   style/comment_font_point: 13
   style/corner_radius: 6
   style/hilited_corner_radius: 4
-  style/border_width: 8
-  style/border_height: 8
+  # In Squirrel, border_width/border_height set both the border stroke thickness
+  # (min(w, h)) and extra padding added to corner_radius (edgeInset = border + corner_radius).
+  # Keep 1 pt so the outer hairline matches Weasel's 1 px border and total padding stays 7 pt.
+  style/border_width: 1
+  style/border_height: 1
+  style/line_spacing: 0
   style/spacing: 8
   preset_color_schemes/paper_light:
     name: 清浅

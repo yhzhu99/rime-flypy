@@ -12,7 +12,7 @@
 uv run setup.py --apply --config-only
 ```
 
-在鼠须管菜单选择“重新部署”。`squirrel.custom.yaml` 提供横排候选、原始编码、16 pt 系统字体（苹方/Helvetica Neue）和清浅（paper_light）配色；中英文由共用 `language_keys.lua` 在应用会话间同步。`app_options` 整体替换鼠须管的上游默认项，移除 VS Code、终端等应用的中英文/Vim 模式特例，只保留行内显示等兼容设置。不要添加 Windows 专属的 `global_ascii` 冒充鼠须管开关。
+在鼠须管菜单选择“重新部署”。`squirrel.custom.yaml` 提供横排候选、原始编码、16 pt 系统字体（苹方/Helvetica Neue）、1 pt 细边框（`border_width: 1` / `border_height: 1`，加上 `corner_radius: 6` 后总边距为 7 pt）和清浅（paper_light）配色；中英文由共用 `language_keys.lua` 在应用会话间同步。在鼠须管下，`language_keys.lua` 还会直接响应**单按右 Option（`Alt_R`）**切换回中文（仅纯单击触发，不干扰 `Option + 其他键` 组合键），无需再把右 Option 改键为 F13，规避部分 macOS 应用（Electron/WebView 等）未向输入法透传功能键 `F13` 的问题；同时保留对 `F13` 的兼容。`app_options` 整体替换鼠须管的上游默认项，移除 VS Code、终端等应用的中英文/Vim 模式特例，只保留行内显示等兼容设置。不要添加 Windows 专属的 `global_ascii` 冒充鼠须管开关。
 
 字体随 Rime 配置选择，不额外安装字体，`--config-only` 也会部署字体名称和字号。应用间状态共享和验证见 [外观与共享状态](appearance.md)。
 

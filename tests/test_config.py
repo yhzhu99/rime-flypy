@@ -138,6 +138,9 @@ class ConfigurationTests(unittest.TestCase):
         self.assertLessEqual(layout['round_corner'], layout['corner_radius'])
         self.assertEqual(squirrel['style/hilited_corner_radius'], layout['round_corner'])
         self.assertEqual(squirrel['style/corner_radius'], layout['corner_radius'])
+        # Squirrel strokes border_color with min(border_width, border_height) and adds it to corner_radius.
+        self.assertLessEqual(squirrel['style/border_width'], 2)
+        self.assertLessEqual(squirrel['style/border_height'], 2)
         self.assertEqual(weasel['style']['layout']['shadow_radius'], 0)
         self.assertEqual(windows_colors['shadow_color'], 0)
         for key, value in mac_colors.items():

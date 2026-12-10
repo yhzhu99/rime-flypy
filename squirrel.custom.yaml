@@ -38,6 +38,7 @@ patch:
   # Replace the full upstream map so Terminal, VS Code, MacVim, etc. cannot
   # override the shared language. Keep only display compatibility workarounds.
   app_options:
+    com.apple.Spotlight: { no_inline: true }
     com.apple.Terminal: { no_inline: true }
     com.googlecode.iterm2: { no_inline: true }
     org.vim.MacVim: { no_inline: true }
